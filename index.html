@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Memoria Auditiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.9); }
+        }
+        @keyframes numberFadeIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes numberFadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(1.5); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .fade-out {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+        .number-fade-in {
+            animation: numberFadeIn 0.3s ease-out forwards;
+        }
+        .number-fade-out {
+            animation: numberFadeOut 0.3s ease-out forwards;
+        }
+        .sound-card {
+            transition: all 0.3s ease;
+        }
+        .sound-mini {
+            width: 80px;
+            height: 80px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 min-h-screen flex items-center justify-center p-4">
+    
+    <div id="app" class="w-full max-w-4xl"></div>
+
+    <script>
+        // ========== CONFIGURACIÓN DE SONIDOS E IMÁGENES ==========
+        // AQUÍ DEBES REEMPLAZAR LAS URLs CON TUS ARCHIVOS
+        const SOUND_LIBRARY = [
+            { 
+                id: 1, 
+                name: 'Perro', 
+                soundUrl: 'sonidos/perro.mp3',
+                imageUrl: 'imagenes/perro.jpg'
+
+
+
+
+
+            },
+            { 
+                id: 2, 
+                name: 'Gato', 
+                soundUrl: 'sonidos/gato.mp3', 
+                imageUrl: 'imagenes/gato.jpg'
+            },
+            { 
+                id: 3, 
+                name: 'Pájaro', 
+                soundUrl: 'sonidos/pajaro.mp3', 
+                imageUrl: 'imagenes/pajaro.png'
+            },
+            { 
+                id: 4, 
+                name: 'Auto', 
+                soundUrl: 'sonidos/auto.mp3', 
+                imageUrl: 'imagenes/auto.jpg'
+            },
+            { 
+                id: 5, 
+                name: 'Campana', 
+                soundUrl: 'sonidos/campana.mp3', 
+                imageUrl: 'imagenes/campana.jpg'
+            },
+            { 
+                id: 6, 
+                name: 'Teléfono', 
+                soundUrl: 'sonidos/telefono.mp3', 
+                imageUrl: 'imagenes/telefono.jpg'
+            },
+            { 
+                id: 7, 
+                name: 'Reloj', 
+                soundUrl: 'sonidos/reloj.mp3', 
+                imageUrl: 'imagenes/reloj.jpg'
+            },
+            { 
+                id: 8, 
+                name: 'Puerta', 
+                soundUrl: 'sonidos/puerta.mp3', 
+                imageUrl: 'imagenes/puerta.jpg'
+            },
+            { 
+                id: 9, 
+                name: 'Vaca', 
+                soundUrl: 'sonidos/vaca.mp3', 
+                imageUrl: 'imagenes/vaca.jpg'
+            },
+            { 
+                id: 10, 
+                name: 'Caballo', 
+                soundUrl: 'sonidos/caballo.mp3', 
+                imageUrl: 'imagenes/caballo.jpg'
+            },
+            { 
+                id: 11, 
+                name: 'Tren', 
+                soundUrl: 'sonidos/tren.mp3', 
+                imageUrl: 'imagenes/tren.jpg'
+            },
+            { 
+                id: 12, 
+                name: 'Avión', 
+                soundUrl: 'sonidos/avion.mp3', 
+                imageUrl: 'imagenes/avion.jpg'
+            },
+            { 
+                id: 13, 
+                name: 'Lluvia', 
+                soundUrl: 'sonidos/lluvia.mp3', 
+                imageUrl: 'imagenes/lluvia.jpg'
+            },
+            { 
+                id: 14, 
+                name: 'Trueno', 
+                soundUrl: 'sonidos/trueno.mp3', 
+                imageUrl: 'imagenes/trueno.jpg'
+            },
+            { 
+                id: 15, 
+                name: 'Agua', 
+                soundUrl: 'sonidos/agua.mp3', 
+                imageUrl: 'imagenes/agua.jpg'
+            },
+            { 
+                id: 16, 
+                name: 'Frenada', 
+                soundUrl: 'sonidos/frenada.mp3', 
+                imageUrl: 'imagenes/frenada.jpg'
+            },
+            { 
+                id: 17, 
+                name: 'Martillo', 
+                soundUrl: 'sonidos/martillo.mp3', 
+                imageUrl: 'imagenes/martillo.jpg'
+            },
+            { 
+                id: 18, 
+                name: 'Tijeras', 
+                soundUrl: 'sonidos/tijeras.mp3', 
+                imageUrl: 'imagenes/tijeras.jpg'
+            },
+            { 
+                id: 19, 
+                name: 'Piano', 
+                soundUrl: 'sonidos/piano.mp3', 
+                imageUrl: 'imagenes/piano.jpg'
+            },
+            { 
+                id: 20, 
+                name: 'Guitarra', 
+                soundUrl: 'sonidos/guitarra.mp3', 
+                imageUrl: 'imagenes/guitarra.jpg'
+            }
+        ];
+
+        const DIFFICULTIES = {
+            facil: { name: 'Fácil', count: 4, color: 'bg-green-500' },
+            mediano: { name: 'Mediano', count: 5, color: 'bg-yellow-500' },
+            dificil: { name: 'Difícil', count: 7, color: 'bg-red-500' }
+        };
+
+        // ========== ESTADO DEL JUEGO ==========
+        let gameState = {
+            screen: 'home',
+            difficulty: null,
+            currentRound: 0,
+            countdown: null,
+            message: '',
+            playedSounds: [],
+            selectedSounds: [],
+            audio: new Audio(),
+            showingAnnouncement: false,
+            countdownPhase: 'show'
+        };
+
+        // ========== FUNCIONES DEL JUEGO ==========
+        function startGame(difficulty) {
+            gameState.difficulty = difficulty;
+            gameState.selectedSounds = [...SOUND_LIBRARY]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, DIFFICULTIES[difficulty].count);
+            gameState.playedSounds = [];
+            gameState.currentRound = 0;
+            gameState.screen = 'game';
+            gameState.showingAnnouncement = true;
+            gameState.message = 'Adivine el sonido';
+            
+            render();
+            
+            // Fade in del anuncio, mostrar countdown, fade out
+            setTimeout(() => {
+                startCountdownSequence();
+            }, 100);
+        }
+
+        function startCountdownSequence() {
+            // Primero mostrar el mensaje durante 1 segundo
+            setTimeout(() => {
+                gameState.countdown = 3;
+                gameState.countdownPhase = 'show'; // 'show' o 'hide'
+                render();
+                
+                const showHideNumber = (number) => {
+                    if (number < 1) {
+                        // Terminar countdown - NO hacer fade out del marco
+                        gameState.showingAnnouncement = false;
+                        gameState.countdown = null;
+                        render();
+                        playCurrentSound();
+                        return;
+                    }
+                    
+                    // Mostrar número
+                    gameState.countdown = number;
+                    gameState.countdownPhase = 'show';
+                    render();
+                    
+                    // Después de 0.7s, ocultar número
+                    setTimeout(() => {
+                        gameState.countdownPhase = 'hide';
+                        render();
+                        
+                        // Después de 0.3s (fade out completo), siguiente número
+                        setTimeout(() => {
+                            showHideNumber(number - 1);
+                        }, 500);
+                    }, 700);
+                };
+                
+                showHideNumber(3);
+            }, 1000);
+        }
+
+        function playCurrentSound() {
+            gameState.message = 'Escuche atentamente...';
+            render();
+            
+            const currentSound = gameState.selectedSounds[gameState.currentRound];
+            gameState.audio.src = currentSound.soundUrl;
+            gameState.audio.play();
+            
+            gameState.audio.onended = () => {
+                gameState.message = '¿Otra vez?';
+                render();
+            };
+        }
+
+        function playAgain() {
+            gameState.audio.currentTime = 0;
+            gameState.audio.play();
+            gameState.message = 'Escuche atentamente...';
+            render();
+            
+            gameState.audio.onended = () => {
+                gameState.message = '¿Otra vez?';
+                render();
+            };
+        }
+
+        function nextSound() {
+            gameState.playedSounds.push(gameState.selectedSounds[gameState.currentRound]);
+            
+            if (gameState.currentRound + 1 < gameState.selectedSounds.length) {
+                gameState.currentRound++;
+                gameState.showingAnnouncement = true;
+                gameState.countdown = null;
+                gameState.message = 'Adivine el sonido';
+                render();
+                startCountdownSequence();
+            } else {
+                gameState.screen = 'results';
+                render();
+            }
+        }
+
+        function resetGame() {
+            gameState = {
+                screen: 'home',
+                difficulty: null,
+                currentRound: 0,
+                countdown: null,
+                message: '',
+                playedSounds: [],
+                selectedSounds: [],
+                audio: gameState.audio,
+                showingAnnouncement: false,
+                countdownPhase: 'show'
+            };
+            render();
+        }
+
+        // ========== RENDERIZADO ==========
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (gameState.screen === 'home') {
+                app.innerHTML = renderHome();
+            } else if (gameState.screen === 'game') {
+                app.innerHTML = renderGame();
+            } else if (gameState.screen === 'results') {
+                app.innerHTML = renderResults();
+            }
+        }
+
+        function renderHome() {
+            return `
+                <div class="bg-white rounded-3xl shadow-2xl p-12 text-center fade-in">
+                    <div class="text-purple-600 text-8xl mb-6">🔊</div>
+                    <h1 class="text-5xl font-bold text-gray-800 mb-4">Juego de Memoria Auditiva</h1>
+                    <p class="text-xl text-gray-600 mb-12">Escuche y recuerde los sonidos</p>
+                    
+                    <div class="space-y-4">
+                        <button onclick="startGame('facil')" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-6 px-8 rounded-xl text-2xl transition-all transform hover:scale-105 shadow-lg">
+                            Fácil - 4 sonidos
+                        </button>
+                        <button onclick="startGame('mediano')" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-6 px-8 rounded-xl text-2xl transition-all transform hover:scale-105 shadow-lg">
+                            Mediano - 5 sonidos
+                        </button>
+                        <button onclick="startGame('dificil')" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-6 px-8 rounded-xl text-2xl transition-all transform hover:scale-105 shadow-lg">
+                            Difícil - 7 sonidos
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGame() {
+            const difficulty = DIFFICULTIES[gameState.difficulty];
+            const currentSound = gameState.selectedSounds[gameState.currentRound];
+            
+            // Si está mostrando el anuncio, solo mostrar eso
+            if (gameState.showingAnnouncement) {
+                return `
+                    <div id="announcement" class="bg-white rounded-3xl shadow-2xl p-16 text-center" style="min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                        ${gameState.countdown === null ? `
+                            <h2 class="text-5xl font-bold text-gray-800 fade-in">${gameState.message}</h2>
+                        ` : `
+                            <div class="text-9xl font-bold text-purple-600 ${gameState.countdownPhase === 'show' ? 'number-fade-in' : 'number-fade-out'}">
+                                ${gameState.countdown}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+            
+            // Mostrar el juego normal
+            return `
+                <div class="bg-white rounded-3xl shadow-2xl p-12 fade-in">
+                    <div class="text-center mb-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-xl font-semibold text-gray-600">
+                                Sonido ${gameState.currentRound + 1} de ${gameState.selectedSounds.length}
+                            </span>
+                            <span class="px-6 py-2 rounded-full text-white font-bold ${difficulty.color}">
+                                ${difficulty.name}
+                            </span>
+                        </div>
+                        
+                        <h2 class="text-3xl font-bold text-gray-800 mb-8">${gameState.message}</h2>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="bg-gradient-to-br from-purple-100 to-blue-100 rounded-3xl p-12 shadow-xl mb-8 sound-card">
+                            <img 
+                                src="${currentSound.imageUrl}" 
+                                alt="Sonido"
+                                class="w-64 h-64 object-contain mx-auto"
+                                onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22><rect fill=%22%23ddd%22 width=%22200%22 height=%22200%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2220%22 fill=%22%23999%22>Imagen no encontrada</text></svg>'"
+                            >
+                        </div>
+
+                        <div class="flex gap-4 mb-8">
+                            <button onclick="playAgain()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg transition-all transform hover:scale-105">
+                                🔊 Otra vez
+                            </button>
+                            
+                            <button onclick="nextSound()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-xl text-xl shadow-lg transition-all transform hover:scale-105">
+                                Siguiente →
+                            </button>
+                        </div>
+                    </div>
+
+                    ${gameState.playedSounds.length > 0 ? `
+                        <div class="mt-8 pt-8 border-t-2 border-gray-200">
+                            <p class="text-lg font-semibold text-gray-600 mb-4">Sonidos escuchados:</p>
+                            <div class="flex flex-wrap gap-3">
+                                ${gameState.playedSounds.map(sound => `
+                                    <div class="bg-gray-100 rounded-lg p-3 shadow-md sound-mini flex flex-col items-center justify-center">
+                                        <img 
+                                            src="${sound.imageUrl}" 
+                                            alt="${sound.name}"
+                                            class="w-12 h-12 object-contain mb-1"
+                                            onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22><rect fill=%22%23ddd%22 width=%2250%22 height=%2250%22/></svg>'"
+                                        >
+                                        <span class="text-xs text-gray-600">${sound.name}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderResults() {
+            return `
+                <div class="bg-white rounded-3xl shadow-2xl p-12 text-center fade-in">
+                    <div class="text-6xl mb-6">🎉</div>
+                    <h2 class="text-4xl font-bold text-gray-800 mb-4">¡Completado!</h2>
+                    <p class="text-xl text-gray-600 mb-8">
+                        Ha escuchado todos los ${gameState.selectedSounds.length} sonidos
+                    </p>
+                    
+                    <div class="bg-gray-50 rounded-2xl p-6 mb-8">
+                        <h3 class="text-2xl font-semibold text-gray-700 mb-4">Repaso de sonidos:</h3>
+                        <div class="grid grid-cols-4 gap-4">
+                            ${gameState.selectedSounds.map(sound => `
+                                <div class="flex flex-col items-center">
+                                    <img 
+                                        src="${sound.imageUrl}" 
+                                        alt="${sound.name}"
+                                        class="w-20 h-20 object-contain mb-2"
+                                        onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect fill=%22%23ddd%22 width=%2280%22 height=%2280%22/></svg>'"
+                                    >
+                                    <p class="text-sm font-medium text-gray-600">${sound.name}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <button onclick="resetGame()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-10 rounded-xl text-xl shadow-lg transition-all transform hover:scale-105">
+                        🏠 Volver al inicio
+                    </button>
+                </div>
+            `;
+        }
+
+        // Iniciar la aplicación
+        render();
+    </script>
+
+</body>
+</html>
